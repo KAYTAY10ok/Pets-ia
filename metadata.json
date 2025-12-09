@@ -1,0 +1,7 @@
+{
+  "name": "Pixel AI Companion",
+  "description": "A widget-style AI assistant with pixel art aesthetics, dynamic weather backgrounds, and code/image generation capabilities powered by Gemini.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
