@@ -108,6 +108,13 @@ export default function App() {
 
   const [currentDate, setCurrentDate] = useState('');
 
+  // Notify Python that React is ready
+  useEffect(() => {
+    if ((window as any).pywebview) {
+        (window as any).pywebview.api.loaded();
+    }
+  }, []);
+
   useEffect(() => {
     // 1. Set Date
     const d = new Date();
@@ -204,10 +211,11 @@ export default function App() {
     <div className="relative font-pixel antialiased select-none p-8 flex items-center justify-center"> 
         {/* 
             Main Widget Container 
-            ADDED: WebkitAppRegion: 'drag' so the user can move the window by dragging the background.
+            ADDED: 'pywebview-drag-region' for Python dragging.
+            ADDED: WebkitAppRegion: 'drag' for Electron dragging (legacy support).
         */}
         <div 
-            className="relative w-[380px] h-[280px] border-[6px] border-gray-800 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-gray-900 flex flex-col justify-between"
+            className="relative w-[380px] h-[280px] border-[6px] border-gray-800 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-gray-900 flex flex-col justify-between pywebview-drag-region"
             style={{ imageRendering: 'pixelated', WebkitAppRegion: 'drag' } as any}
         >
             {/* Background */}

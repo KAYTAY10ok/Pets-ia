@@ -1,44 +1,58 @@
 const { app, BrowserWindow, screen } = require('electron');
 const path = require('path');
+const url = require('url');
 
-// Fix for transparent windows on Linux
+// Fix for transparent windows on Linux/Windows acceleration issues
 if (process.platform === 'linux') {
   app.commandLine.appendSwitch('enable-transparent-visuals');
   app.disableHardwareAcceleration();
 }
 
+let mainWindow;
+
 function createWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width, height } = primaryDisplay.workAreaSize;
 
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 450,
     height: 350,
     x: width - 470, // Position: Bottom Right
     y: height - 400,
+    icon: path.join(__dirname, '../build/favicon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: true,
-      contextIsolation: false
+      contextIsolation: false,
+      devTools: false // Disable devtools in prod for cleaner look
     },
-    transparent: true,    // Transparent background
-    frame: false,         // No OS title bar
-    hasShadow: false,     // Clean look
-    alwaysOnTop: true,    // Stays above other apps (widget style)
+    transparent: true,
+    frame: false,
+    hasShadow: false,
+    alwaysOnTop: true,
     resizable: false,
     skipTaskbar: false,
-    icon: path.join(__dirname, '../public/icon.png') // Optional icon
   });
 
-  // Load the React app. 
-  // For development: localhost:3000
-  // For production build: index.html
-  const startUrl = process.env.ELECTRON_START_URL || 'http://localhost:3000';
-  
+  // Determine if we are running in dev mode or production (exe)
+  const isDev = !app.isPackaged;
+
+  const startUrl = isDev 
+    ? 'http://localhost:3000' 
+    : url.format({
+        pathname: path.join(__dirname, '../build/index.html'),
+        protocol: 'file:',
+        slashes: true,
+      });
+
   mainWindow.loadURL(startUrl);
 
-  // Open DevTools automatically (remove in production)
-  // mainWindow.webContents.openDevTools({ mode: 'detach' });
+  // Open DevTools only in dev mode
+  if (isDev) {
+    // mainWindow.webContents.openDevTools({ mode: 'detach' });
+  }
+
+  mainWindow.on('closed', () => (mainWindow = null));
 }
 
 app.whenReady().then(createWindow);

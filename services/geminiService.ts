@@ -1,14 +1,23 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { AiResponse, ResponseType } from "../types";
 
-const apiKey = process.env.API_KEY || '';
-const ai = new GoogleGenAI({ apiKey });
+// Modified to accept key from Python injection
+const getApiKey = () => {
+  if (typeof window !== 'undefined' && (window as any).PYTHON_INJECTED_API_KEY) {
+    return (window as any).PYTHON_INJECTED_API_KEY;
+  }
+  return process.env.API_KEY || '';
+}
 
 // Helper to determine intent and generate appropriate content
 export const generateAiResponse = async (prompt: string, forceRealisticImage: boolean = false): Promise<AiResponse> => {
+  const apiKey = getApiKey();
+  
   if (!apiKey) {
     throw new Error("API Key is missing. Please check your environment configuration.");
   }
+
+  const ai = new GoogleGenAI({ apiKey });
 
   // 1. First, we use a lightweight call to determine intent and generate text/code if applicable.
   // We ask the model to classify the request.
